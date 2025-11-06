@@ -13,7 +13,10 @@ namespace OpenTabletDriver.Devices.VirtualDevice
 
         public VirtualDeviceHub()
         {
-            var endpoint = new VirtualDeviceEndpoint(VirtualDeviceConstants.PipeName, inputReportLength: 64);
+            var endpoint = new VirtualDeviceEndpoint(
+                VirtualDeviceConstants.PipeName,
+                inputReportLength: VirtualDeviceConstants.ReportLength
+            );
             this.devices = new List<IDeviceEndpoint> { endpoint };
         }
 

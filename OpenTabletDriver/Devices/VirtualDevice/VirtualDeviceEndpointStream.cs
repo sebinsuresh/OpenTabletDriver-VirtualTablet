@@ -2,87 +2,89 @@ using System;
 using System.Buffers.Binary;
 using System.IO;
 using System.IO.Pipes;
+using System.Diagnostics;
+using System.Threading;
 using OpenTabletDriver.Plugin.Devices;
 
 namespace OpenTabletDriver.Devices.VirtualDevice
 {
     public class VirtualDeviceEndpointStream : IDeviceEndpointStream
     {
-        private string pipeName;
-        private int maxReportLength;
-        private byte[] lengthBuf = new byte[4];
-
-        private NamedPipeClientStream pipe;
+        private readonly Random rng;
+        private readonly int maxReportLength;
+        private readonly Stopwatch runningSinceLastPause;
+        private readonly int sampleDelayMs = 8; // ~125Hz
+        private readonly int runWindowMs = 10_000; // run for 10 seconds
+        private readonly int pauseMs = 5_000; // then pause 5 seconds
 
         public VirtualDeviceEndpointStream(string pipeName, int maxReportLength)
         {
-            this.pipeName = pipeName;
-            this.maxReportLength = maxReportLength;
-            this.pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.In, PipeOptions.Asynchronous);
-            this.pipe.Connect(1000);
-            this.pipe.ReadMode = PipeTransmissionMode.Byte;
+            // Named pipe path replaced by a mock provider for testing.
+            // Keep signature compatible with VirtualDeviceEndpoint.
+            this.maxReportLength = Math.Max(1, maxReportLength);
+            this.rng = new Random();
+            this.runningSinceLastPause = Stopwatch.StartNew();
         }
 
         public byte[] Read()
         {
-            ReadExact(this.lengthBuf, 0, 4);
-            // TODO: implication of little/big endian?
-            var len = BinaryPrimitives.ReadInt32LittleEndian(lengthBuf);
-            if (len <= 0 || len > Math.Max(this.maxReportLength, 4096))
+            // Throttle generation to simulate a real device and avoid flooding the system.
+            if (runningSinceLastPause.ElapsedMilliseconds >= runWindowMs)
             {
-                throw new InvalidDataException("Invalid frame length from virtual input: " + len);
+                // pause for a while to avoid continuous, non-stop firing
+                Thread.Sleep(pauseMs);
+                runningSinceLastPause.Restart();
+            }
+            else
+            {
+                // small delay between samples to emulate sample rate
+                Thread.Sleep(sampleDelayMs);
             }
 
+            // Return a mock report. Use fixed length equal to the configured maxReportLength
+            // to be compatible with callers that expect a consistent report size.
+            var len = maxReportLength;
             var buf = new byte[len];
-            ReadExact(buf, 0, len);
-            return buf;
-        }
 
-        private void ReadExact(byte[] buf, int offset, int count)
-        {
-            var read = 0;
-            while (read < count)
-            {
-                var n = pipe.Read(buf, offset + read, count - read);
-                if (n == 0)
-                {
-                    throw new EndOfStreamException("Virtual pipe closed");
-                }
-                read += n;
-            }
+            // Random x and y
+            var x = 200 + rng.Next(34419 / 4);
+            var y = 200 + rng.Next(19461 / 4);
+            // var x = 34419;
+            // var y = 19461;
+
+            buf[2] = (byte)x;
+            buf[3] = (byte)(x >> 8);
+            buf[4] = (byte)y;
+            buf[5] = (byte)(y >> 8);
+            
+            // set pen buttons to all 0:
+            buf[1] = 0b00000000;
+
+            return buf;
         }
 
         public void Write(byte[] buffer)
         {
-            // TODO: Implement write if needed
-            throw new System.NotImplementedException();
-
-            // // Copilot:
-            // if (buffer == null) throw new ArgumentNullException(nameof(buffer));
-            // // simple framing for replies: length-prefix + payload
-            // var lenBuf = new byte[4];
-            // BinaryPrimitives.WriteInt32LittleEndian(lenBuf, buffer.Length);
-            // pipe.Write(lenBuf, 0, 4);
-            // pipe.Write(buffer, 0, buffer.Length);
-            // pipe.Flush();
+            // Mock stream does not support writing to a device. No-op.
+            return;
         }
 
         public void GetFeature(byte[] buffer)
         {
-            // TODO: Implement feature if needed
-            throw new System.NotImplementedException();
+            // Not supported on the mock provider. Fill with zeros to avoid exceptions in callers that expect data.
+            if (buffer == null) throw new ArgumentNullException(nameof(buffer));
+            Array.Clear(buffer, 0, buffer.Length);
         }
 
         public void SetFeature(byte[] buffer)
         {
-            // TODO: Implement feature if needed
-            throw new System.NotImplementedException();
+            // No-op for mock provider.
+            return;
         }
 
         public void Dispose()
         {
-            pipe.Flush();
-            pipe.Dispose();
+            // Nothing to dispose for the mock provider.
         }
     }
 }

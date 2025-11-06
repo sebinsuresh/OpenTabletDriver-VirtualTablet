@@ -14,9 +14,9 @@ namespace OpenTabletDriver.Devices.VirtualDevice
 
         public int VendorID => 420;
 
-        public int OutputReportLength => 64;
+        public int OutputReportLength => VirtualDeviceConstants.ReportLength;
 
-        public int FeatureReportLength => 64;
+        public int FeatureReportLength => VirtualDeviceConstants.ReportLength;
 
         public string Manufacturer => "Virtual";
 
@@ -32,7 +32,7 @@ namespace OpenTabletDriver.Devices.VirtualDevice
 
         public IDictionary<string, string> DeviceAttributes => new Dictionary<string, string>();
 
-        public VirtualDeviceEndpoint(string pipeName, int inputReportLength = 64)
+        public VirtualDeviceEndpoint(string pipeName, int inputReportLength = VirtualDeviceConstants.ReportLength)
         {
             this.pipeName = pipeName;
             this.InputReportLength = inputReportLength;

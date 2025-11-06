@@ -1,26 +1,23 @@
 {
-    "Name": "Virtual Tablet",
-    "Specifications": {
-        "Digitizer": {
-            "Width": 127.6,
-            "Height": 92.8,
-            "MaxX": 10208,
-            "MaxY": 7424
-        },
-        "Pen": {
-            "MaxPressure": 511,
-            "ButtonCount": 2
-        },
-        "MouseButtons": {
-            "ButtonCount": 3
-        }
+  "Name": "Virtual Tablet",
+  "Specifications": {
+    "Digitizer": {
+      "Width": 344.19,
+      "Height": 194.61,
+      "MaxX": 34419,
+      "MaxY": 19461
     },
-    "DigitizerIdentifiers": [
-        {
-            "VendorID": 420,
-            "ProductID": 420,
-            "InputReportLength": 64,
-            "ReportParser": "OpenTabletDriver.Configurations.Parsers.XP_Pen.XP_PenReportParser"
-        }
-    ]
+    "Pen": {
+      "MaxPressure": 1023,
+      "ButtonCount": 2
+    }
+  },
+  "DigitizerIdentifiers": [
+    {
+      "VendorID": 420,
+      "ProductID": 420,
+      "InputReportLength": 7,
+      "ReportParser": "OpenTabletDriver.Plugin.Tablet.TabletReportParser"
+    }
+  ]
 }
