@@ -1,0 +1,26 @@
+{
+    "Name": "Virtual Tablet",
+    "Specifications": {
+        "Digitizer": {
+            "Width": 127.6,
+            "Height": 92.8,
+            "MaxX": 10208,
+            "MaxY": 7424
+        },
+        "Pen": {
+            "MaxPressure": 511,
+            "ButtonCount": 2
+        },
+        "MouseButtons": {
+            "ButtonCount": 3
+        }
+    },
+    "DigitizerIdentifiers": [
+        {
+            "VendorID": 420,
+            "ProductID": 420,
+            "InputReportLength": 64,
+            "ReportParser": "OpenTabletDriver.Configurations.Parsers.XP_Pen.XP_PenReportParser"
+        }
+    ]
+}
