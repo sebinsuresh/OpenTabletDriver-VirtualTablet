@@ -16,7 +16,7 @@
     {
       "VendorID": 420,
       "ProductID": 420,
-      "InputReportLength": 7,
+      "InputReportLength": 8,
       "ReportParser": "OpenTabletDriver.Plugin.Tablet.TabletReportParser"
     }
   ]

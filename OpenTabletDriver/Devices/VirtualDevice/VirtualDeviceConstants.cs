@@ -5,6 +5,6 @@ namespace OpenTabletDriver.Devices.VirtualDevice
         public static readonly string PipeName = "MyVirtualPipe";
         
         // Also update json when this is updated:
-        public const int ReportLength = 7;
+        public const int ReportLength = 8;
     }
 }
